@@ -17,7 +17,7 @@ import { initializeSiteConfig } from './libs/initializeSiteConfig';
 
 const app = express();
 app.use(cors({
-  origin: ['http://localhost:3000'],
+  origin: (process.env.CORS_ORIGIN ?? 'http://localhost:3000').split(','),
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,
 }))
@@ -46,8 +46,8 @@ app.get('/gateway-health', (req, res) => {
   res.send({ message: 'Welcome to api-gateway!' });
 });
 
-app.use('/product', proxy('http://localhost:5002'));
-app.use('/', proxy('http://localhost:5000'));
+app.use('/product', proxy(process.env.PRODUCT_SERVICE_URL!));
+app.use('/', proxy(process.env.AUTH_SERVICE_URL!));
 
 const port = process.env.PORT || 8080;
 const server = app.listen(port, () => {
