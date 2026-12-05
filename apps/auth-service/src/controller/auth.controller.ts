@@ -102,14 +102,14 @@ export const loginUser = async (
     res.clearCookie('seller_refresh_token');
 
     const accessToken = jwt.sign(
-      { id: user.id, role: 'user' },
+      { id: user.id, role: user.role },
       process.env.ACCESS_TOKEN_SECRET!,
       {
         expiresIn: '15m',
       },
     );
     const refreshToken = jwt.sign(
-      { id: user.id, role: 'user' },
+      { id: user.id, role: user.role },
       process.env.REFRESH_TOKEN_SECRET!,
       {
         expiresIn: '7d',
@@ -117,12 +117,11 @@ export const loginUser = async (
     );
     setCookie(res, 'access_token', accessToken);
     setCookie(res, 'refresh_token', refreshToken);
-    console.log('Access Token:', accessToken);
 
     return res.status(200).json({
       message: 'User logged in successfully',
       success: true,
-      data: { user: { id: user.id, email: user.email, name: user.name } },
+      data: { user: { id: user.id, email: user.email, name: user.name, role: user.role } },
     });
   } catch (error) {
     return next(error);
@@ -141,7 +140,7 @@ export const getUser = async (
     return res.status(200).json({
       message: 'User found',
       success: true,
-      data: { user: { id: user.id, email: user.email, name: user.name } },
+      data: { user: { id: user.id, email: user.email, name: user.name, role: user.role } },
     });
   } catch (error) {
     return next(error);
@@ -166,11 +165,11 @@ export const refreshToken = async (
       process.env.REFRESH_TOKEN_SECRET! as string,
     ) as { id: string; role: string };
 
-    if (!decoded?.id || !['user', 'seller'].includes(decoded.role)) {
+    if (!decoded?.id || !['user', 'seller', 'admin'].includes(decoded.role)) {
       throw new JsonWebTokenError('Invalid refresh token');
     }
     let account;
-    if (decoded.role === 'user') {
+    if (decoded.role === 'user' || decoded.role === 'admin') {
       account = await prisma.users.findUnique({
         where: { id: decoded.id },
       });
@@ -191,7 +190,7 @@ export const refreshToken = async (
         expiresIn: '15m',
       },
     );
-    if (decoded.role === 'user') {
+    if (decoded.role === 'user' || decoded.role === 'admin') {
       setCookie(res, 'access_token', newAccessToken);
     } else if (decoded.role === 'seller') {
       setCookie(res, 'seller_access_token', newAccessToken);

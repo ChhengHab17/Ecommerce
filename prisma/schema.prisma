@@ -27,6 +27,7 @@ model users {
   email String @unique  
   name String
   password String?
+  role String @default("user")
   following String[]
   reviews shopReview[]
   avatar images?
