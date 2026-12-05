@@ -10,6 +10,7 @@ import { errorMiddleware } from '@packages/error-handler/error-middleware';
 import cookieParser from 'cookie-parser';
 import router from './routes/auth.routes';
 import swaggerUi from 'swagger-ui-express';
+import { seedAdmin } from './utils/seedAdmin';
 const swaggerDocument = require("./swagger-output.json");
 const app = express();
 app.use(cors({
@@ -33,6 +34,7 @@ const port = process.env.PORT || 5000;
 
 const server = app.listen(port, () => {
   console.log(`Listening at http://localhost:${port}/api`);
+  seedAdmin().catch(console.error);
   console.log(`Swagger docs available at http://localhost:${port}/docs-json`);
 });
 server.on('error', console.error);

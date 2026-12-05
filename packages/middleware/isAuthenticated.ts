@@ -24,7 +24,7 @@ const isAuthenticated = async (
     }
 
     let account;
-    if (decoded.role === 'user') {
+    if (decoded.role === 'user' || decoded.role === 'admin') {
         account = await prisma.users.findUnique({ where: { id: decoded.id  } });
         req.user = account;
     }else if (decoded.role === 'seller') {
