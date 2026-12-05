@@ -12,7 +12,7 @@ import router from './routes/product.routes';
 // const swaggerDocument = require("./swagger-output.json");
 const app = express();
 app.use(cors({
-  origin: ['http://localhost:3000'],
+  origin: (process.env.CORS_ORIGIN ?? 'http://localhost:3000').split(','),
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,
 }))
@@ -28,7 +28,7 @@ app.get('/', (req, res) => {
   // });
 app.use('/api', router);
 app.use(errorMiddleware);
-const port = 5002;
+const port = process.env.PORT || 5002;
 
 const server = app.listen(port, () => {
   console.log(`Listening at http://localhost:${port}/api`);
