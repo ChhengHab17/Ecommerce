@@ -27,10 +27,10 @@ const Page = () => {
     formState: { errors },
   } = useForm();
 
-  const [openImageModal, setOpenImageModal] = useState(false);
-  const [isChanged, setIsChanged] = useState(true);
+  const [, setOpenImageModal] = useState(false);
+  const [isChanged] = useState(true);
   const [images, setImages] = useState<(UploadedImage | null)[]>([null]);
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
 
   const { data, isError, isLoading } = useQuery({
     queryKey: ['categories'],

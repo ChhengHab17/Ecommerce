@@ -42,6 +42,7 @@
     "jest.config.cts",
     "src/**/*.spec.ts",
     "src/**/*.test.ts",
+    "../../packages/**/*.spec.tsx",
     ".next"
   ]
 }
