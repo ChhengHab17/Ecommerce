@@ -46,7 +46,7 @@ export default function RichTextEditor({
   );
 
   return (
-    <div className="rte" style={{ "--rte-min-height": `${minHeight}px` }}>
+    <div className="rte" style={{ "--rte-min-height": `${minHeight}px` } as React.CSSProperties}>
       <ReactQuill
         theme="snow"
         value={value}

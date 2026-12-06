@@ -1,4 +1,4 @@
-import { Controller, useFieldArray } from 'react-hook-form';
+import { Controller } from 'react-hook-form';
 import React, { useEffect, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import Input from '../input';

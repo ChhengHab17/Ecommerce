@@ -20,7 +20,6 @@ const DiscountCode = () => {
   const {
     data: discountCodes = [],
     isLoading,
-    isError,
   } = useQuery({
     queryKey: ['shop-discounts'],
     queryFn: async () => {
@@ -45,7 +44,7 @@ const DiscountCode = () => {
 
   const createDiscountCodeMutation = useMutation({
     mutationFn: async (data: any) => {
-      const response = await axiosInstance.post(
+      await axiosInstance.post(
         '/product/api/discount-codes',
         data,
       );
