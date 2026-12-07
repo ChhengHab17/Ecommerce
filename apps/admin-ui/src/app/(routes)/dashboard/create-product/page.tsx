@@ -7,7 +7,9 @@ import { Controller, useForm } from 'react-hook-form';
 import ColorSelector from 'packages/components/color-selector';
 import CustomSpecifications from 'packages/components/custom-specification-selector';
 import CustomProperties from 'packages/components/custom-properties';
-import { useQuery } from 'node_modules/@tanstack/react-query/build/modern/useQuery';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { AxiosError } from 'axios';
 import axiosInstance from 'apps/admin-ui/src/utils/axoisInstance';
 import RichTextEditor from 'packages/components/RichTextEditor';
 import { SizeSelector } from 'packages/components/size-selector';
@@ -30,7 +32,8 @@ const Page = () => {
   const [, setOpenImageModal] = useState(false);
   const [isChanged] = useState(true);
   const [images, setImages] = useState<(UploadedImage | null)[]>([null]);
-  const [loading] = useState(false);
+  const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { data, isError, isLoading } = useQuery({
     queryKey: ['categories'],
@@ -47,13 +50,6 @@ const Page = () => {
     staleTime: 5 * 60 * 1000, // 5 minutes
     retry: 2,
   });
-  const { data: discountCodes = [], isLoading: discountLoading } = useQuery({
-    queryKey: ['shop-discounts'],
-    queryFn: async () => {
-      const response = await axiosInstance.get('/product/api/discount-codes');
-      return response.data?.discountCodes || [];
-    },
-  });
 
   const categories = data?.categories || [];
   const subCategoriesData = data?.subCategories || {};
@@ -64,10 +60,23 @@ const Page = () => {
     return selectedCategory ? subCategoriesData[selectedCategory] || [] : [];
   }, [selectedCategory, subCategoriesData]);
 
-  console.log(categories, subCategoriesData);
+  const createProductMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await axiosInstance.post('/product/api/products', data);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['products'] });
+      router.push('/dashboard/all-products');
+    },
+  });
+  const serverError = createProductMutation.error
+    ? ((createProductMutation.error as AxiosError<{ message?: string }>).response
+        ?.data?.message ?? 'Could not create the product')
+    : null;
 
   const onSubmit = (data: any) => {
-    console.log(data);
+    createProductMutation.mutate(data);
   };
 
   const convertFileToBase64 = (file: File) => {
@@ -507,48 +516,13 @@ const Page = () => {
                 <div className="mt-2">
                   <SizeSelector control={control} errors={errors} />
                 </div>
-                <div className="mt-4">
-                  <label className="block font-semibold text-gray-300 mb-1">
-                    Discount Code (Optional)
-                  </label>
-                  {discountLoading ? (
-                    <p className="text-gray-400">Loading discount codes...</p>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {discountCodes.map((code: any) => (
-                        <button
-                          key={code.id}
-                          type="button"
-                          className={`px-3 py-1 rounded-md text-sm font-semibold border ${
-                            watch('discountCodes')?.includes(code.id)
-                              ? 'bg-blue-500 text-white border-blue-500'
-                              : 'bg-gray-800 text-gray-300 border-gray-700'
-                          }`}
-                          onClick={() => {
-                            const currentSelections =
-                              watch('discountCodes') || [];
-                            const updatedSelections =
-                              currentSelections.includes(code.id)
-                                ? currentSelections.filter(
-                                    (id: string) => id !== code.id,
-                                  )
-                                : [...currentSelections, code.id];
-                            setValue('discountCodes', updatedSelections);
-                          }}
-                        >
-                          {code.public_name} ({code.discountValue}{' '}
-                          {code.discountType === 'percentage' ? '%' : '$'})
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div className="mt-6 flex justify-end gap-3">
+      <div className="mt-6 flex justify-end items-center gap-3">
+        {serverError && <p className="text-red-500 text-sm">{serverError}</p>}
         {isChanged && (
           <button
             type="button"
@@ -561,9 +535,9 @@ const Page = () => {
         <button
           type="submit"
           className="px-4 py-2 bg-blue-600 text-white rounded-md"
-          disabled={loading}
+          disabled={createProductMutation.isPending}
         >
-          {loading ? 'Creating...' : 'Create Product'}
+          {createProductMutation.isPending ? 'Creating...' : 'Create Product'}
         </button>
       </div>
     </form>
