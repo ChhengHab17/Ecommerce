@@ -57,6 +57,11 @@
             "buildTarget": "@org/product-service:build:production"
           }
         }
+      },
+      "test": {
+        "options": {
+          "passWithNoTests": true
+        }
       }
     }
   },
