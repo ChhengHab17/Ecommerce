@@ -9,6 +9,12 @@ module.exports = {
       devtoolModuleFilenameTemplate: '[absolute-resource-path]',
     }),
   },
+  resolve: {
+    alias: {
+      '@packages': join(__dirname, '../../packages'),
+    },
+    extensions: ['.ts', '.js'],
+  },
   plugins: [
     new NxAppWebpackPlugin({
       target: 'node',

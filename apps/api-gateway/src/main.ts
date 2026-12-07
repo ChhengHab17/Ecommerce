@@ -11,11 +11,13 @@ import rateLimit from 'express-rate-limit';
 import swaggerUi from 'swagger-ui-express';
 import axios from 'axios';
 import cookieParser from 'cookie-parser';
+import { metrics } from '@packages/middleware/metrics';
 
 import * as path from 'path';
 import { initializeSiteConfig } from './libs/initializeSiteConfig';
 
 const app = express();
+app.use(metrics);
 app.use(cors({
   origin: (process.env.CORS_ORIGIN ?? 'http://localhost:3000').split(','),
   allowedHeaders: ['Content-Type', 'Authorization'],
