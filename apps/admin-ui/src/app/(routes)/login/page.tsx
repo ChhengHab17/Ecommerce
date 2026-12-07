@@ -4,9 +4,8 @@ import { useRouter } from 'next/navigation';
 import React from 'react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
-import { useMutation } from 'node_modules/@tanstack/react-query/build/modern/useMutation';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
 
 type FormData = {
@@ -19,6 +18,7 @@ const Login = () => {
   const [serverError, setServerError] = useState<string | null>(null);
   const [rememberMe, setRememberMe] = useState(false);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const {
     register,
@@ -28,18 +28,27 @@ const Login = () => {
   const onLoginMutation = useMutation({
     mutationFn: async (data: FormData) => {
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/login-seller`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/login`,
         data,
         {withCredentials: true}
       );
       return response.data;
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
+      if (data?.data?.user?.role !== 'admin') {
+        // A customer account logged in: drop its cookies again.
+        await axios
+          .post(`${process.env.NEXT_PUBLIC_API_URL}/api/logout`, {}, { withCredentials: true })
+          .catch(() => undefined);
+        setServerError('Admin access only');
+        return;
+      }
       setServerError(null);
-      router.push('/');
+      queryClient.removeQueries({ queryKey: ['admin'] });
+      router.push('/dashboard');
     },
     onError: (error: AxiosError) => {
-      const errorMessage = (error.response?.data as {message?: string}).message || 'Invalid Credentials';
+      const errorMessage = (error.response?.data as {message?: string} | undefined)?.message || 'Invalid Credentials';
       setServerError(errorMessage);
     }
   });
@@ -52,26 +61,12 @@ const Login = () => {
       <h1 className="text-2x font-Poppins font-bold text-center text-black">
         Login{' '}
       </h1>
-      <p className="text-center text-lg font-medium py-3 text-black">
-        {' '}
-        Home . Login
-      </p>
       <div className="w-full flex justify-center">
         <div className="md:w-[480px] p-8 bg-white shadow rounded-lg">
           <h3 className="text-3xl font-semibold text-center mb-2">
-            Login to Shopping
+            Admin Login
           </h3>
-          <p className="text-center text-gray-500 mb-4">
-            Don't have an account?{' '}
-            <Link href={'/signup'} className="text-blue-500 hover:underline">
-              Sign up
-            </Link>
-          </p> 
-          <div className="flex items-center my-5 text-gray-400 text-sm">
-            <div className="flex-1 border-t border-gray-300" />
-            <span className="px-3">or</span>
-            <div className="flex-1 border-t border-gray-300" />
-          </div>
+          <p className="text-center text-gray-500 mb-4">Admin accounts only</p>
           <form onSubmit={handleSubmit(onSubmit)}>
             <label className="block text-sm font-medium text-gray-700 mb-1">
               Email
@@ -122,7 +117,7 @@ const Login = () => {
                 {String(errors.password.message)}
               </p>
             )}
-            <div className="flex justify-between items-center my-4">
+            <div className="flex items-center my-4">
               <label className="flex items-center text-gray-600">
                 <input
                   type="checkbox"
@@ -132,12 +127,6 @@ const Login = () => {
                 />
                 <span className="ml-2">Remember me</span>
               </label>
-              <Link
-                href={'/forgot-password'}
-                className="text-blue-500 hover:underline text-sm"
-                >
-                  Forgot your password?
-                </Link>
             </div>
             <button type="submit" disabled={onLoginMutation.isPending} className="w-full bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
               {onLoginMutation.isPending ? 'Logging in...' : 'Login'}
