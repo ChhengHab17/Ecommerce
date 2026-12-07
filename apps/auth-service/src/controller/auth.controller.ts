@@ -12,7 +12,7 @@ import bcrypt from 'bcryptjs';
 import jwt, { JsonWebTokenError } from 'jsonwebtoken';
 import prisma from '@packages/lib/prisma';
 import { AuthenticationError, ValidationError } from '@packages/error-handler';
-import { setCookie } from '../utils/cookies/setCookie';
+import { clearCookie, setCookie } from '../utils/cookies/setCookie';
 
 export const userRegister = async (
   req: Request,
@@ -126,6 +126,11 @@ export const loginUser = async (
   } catch (error) {
     return next(error);
   }
+};
+export const logoutUser = (_req: Request, res: Response) => {
+  clearCookie(res, 'access_token');
+  clearCookie(res, 'refresh_token');
+  return res.status(200).json({ success: true, message: 'Logged out' });
 };
 export const getUser = async (
   req: Request,

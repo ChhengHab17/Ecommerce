@@ -7,6 +7,7 @@ import {
   getUser,
   loginSeller,
   loginUser,
+  logoutUser,
   refreshToken,
   registerSeller,
   resetPassword,
@@ -24,6 +25,7 @@ router.post('/register', userRegister);
 router.post('/verify', verifyUser);
 router.post('/login', loginUser);
 router.post('/refresh-token', refreshToken);
+router.post('/logout', logoutUser);
 router.get('/loggedinUser', isAuthenticated, getUser);
 router.post('/forgot-password', forgotPassword);
 router.post('/verify-forgot-password-user', verifyForgotPasswordOtp);
