@@ -35,7 +35,8 @@ axiosInstance.interceptors.response.use(
 
     // prevent infinite loop
     if (error.response?.status === 401 && !originalRequest._retry) {
-      if (!isRefreshing) {
+      // A refresh is already running: wait for it, then retry.
+      if (isRefreshing) {
         return new Promise((resolve) => {
             subscribeTokenRefresh(() => resolve(axiosInstance(originalRequest)));
         });
