@@ -121,3 +121,25 @@ model products {
 
   @@map("products")
 }
+
+// One product line inside an order. name and price are copied at purchase
+// time, so the order keeps what the customer paid even if the product changes.
+type orderItem {
+  productId String @db.ObjectId
+  name      String
+  price     Float
+  quantity  Int
+}
+
+model orders {
+  id         String      @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String      @db.ObjectId // from auth-service, not a relation: users live in another database
+  items      orderItem[]
+  total      Float
+  status     String      @default("PAID")
+  paymentRef String // MOCK-<timestamp>
+  createdAt  DateTime    @default(now())
+
+  @@index([userId])
+  @@map("orders")
+}
