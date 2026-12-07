@@ -107,3 +107,17 @@ model discount_codes {
 
   @@map("discount_codes")
 }
+
+model products {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  price       Float
+  category    String
+  subCategory String?
+  stock       Int
+  images      Json[] // [{ file_url, fileId }] from the ImageKit upload
+  createdAt   DateTime @default(now())
+
+  @@map("products")
+}
