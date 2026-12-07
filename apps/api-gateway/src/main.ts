@@ -49,6 +49,7 @@ app.get('/gateway-health', (req, res) => {
 });
 
 app.use('/product', proxy(process.env.PRODUCT_SERVICE_URL!));
+app.use('/order', proxy(process.env.ORDER_SERVICE_URL!));
 app.use('/', proxy(process.env.AUTH_SERVICE_URL!));
 
 const port = process.env.PORT || 8080;
