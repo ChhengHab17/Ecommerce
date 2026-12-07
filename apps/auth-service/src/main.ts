@@ -8,11 +8,15 @@ import cors from 'cors';
 import * as path from 'path';
 import { errorMiddleware } from '@packages/error-handler/error-middleware';
 import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
+import { metrics } from '@packages/middleware/metrics';
 import router from './routes/auth.routes';
 import swaggerUi from 'swagger-ui-express';
 import { seedAdmin } from './utils/seedAdmin';
 const swaggerDocument = require("./swagger-output.json");
 const app = express();
+app.use(metrics);
+app.use(morgan('tiny'));
 app.use(cors({
   origin: (process.env.CORS_ORIGIN ?? 'http://localhost:3000').split(','),
   allowedHeaders: ['Content-Type', 'Authorization'],
