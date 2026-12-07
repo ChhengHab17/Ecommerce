@@ -1,0 +1,31 @@
+# VM stack, pulls the CI images instead of building:
+#   DOCKERHUB_USERNAME=<user> docker compose -f docker-compose.prod.yml pull
+#   DOCKERHUB_USERNAME=<user> docker compose -f docker-compose.prod.yml up -d
+# (or put DOCKERHUB_USERNAME and TAG in a .env next to this file). TAG defaults to latest.
+
+services:
+  api-gateway:
+    image: ${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME}/api-gateway:${TAG:-latest}
+    env_file: apps/api-gateway/.env
+    environment:
+      PORT: 8080
+      AUTH_SERVICE_URL: http://auth-service:5000
+      PRODUCT_SERVICE_URL: http://product-service:5002
+    ports:
+      - '8080:8080'
+    depends_on: [auth-service, product-service]
+    restart: unless-stopped
+
+  auth-service:
+    image: ${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME}/auth-service:${TAG:-latest}
+    env_file: apps/auth-service/.env
+    environment:
+      PORT: 5000
+    restart: unless-stopped
+
+  product-service:
+    image: ${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME}/product-service:${TAG:-latest}
+    env_file: apps/product-service/.env
+    environment:
+      PORT: 5002
+    restart: unless-stopped
