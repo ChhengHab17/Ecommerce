@@ -8,6 +8,7 @@ import cors from 'cors';
 import { errorMiddleware } from '@packages/error-handler/error-middleware';
 import cookieParser from 'cookie-parser';
 import router from './routes/product.routes';
+import { initializeSiteConfig } from './initializeSiteConfig';
 // import swaggerUi from 'swagger-ui-express';
 // const swaggerDocument = require("./swagger-output.json");
 const app = express();
@@ -32,6 +33,7 @@ const port = process.env.PORT || 5002;
 
 const server = app.listen(port, () => {
   console.log(`Listening at http://localhost:${port}/api`);
+  initializeSiteConfig().catch(console.error);
   console.log(`Swagger docs available at http://localhost:${port}/docs-json`);
 });
 server.on('error', console.error);
