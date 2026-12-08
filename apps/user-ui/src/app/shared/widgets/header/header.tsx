@@ -40,7 +40,7 @@ const Header = () => {
             {!isLoading && user ? (
               <>
                 <Link
-                  href="/profile"
+                  href="/orders"
                   className="flex items-center justify-center"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-100">
@@ -48,7 +48,7 @@ const Header = () => {
                   </div>
                 </Link>
                 <Link
-                  href="/profile"
+                  href="/orders"
                   className="flex items-center justify-center"
                 >
                   <span className="block font-medium">Hello,</span>
