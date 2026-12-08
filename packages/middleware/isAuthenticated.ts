@@ -38,6 +38,10 @@ const isAuthenticated = async (
     req.role = decoded.role;
     return next();
   } catch (error) {
+    // Expired or tampered token: 401 so clients refresh instead of seeing a 500.
+    if (error instanceof jwt.JsonWebTokenError) {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
     return next(error);
   }
 };

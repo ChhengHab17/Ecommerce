@@ -4,10 +4,12 @@ import proxy from 'express-http-proxy';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
+import { metrics } from '@packages/middleware/metrics';
 
 import * as path from 'path';
 
 const app = express();
+app.use(metrics);
 app.use(cors({
   origin: (process.env.CORS_ORIGIN ?? 'http://localhost:3000').split(','),
   allowedHeaders: ['Content-Type', 'Authorization'],

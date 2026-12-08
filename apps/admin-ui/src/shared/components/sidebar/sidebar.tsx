@@ -2,24 +2,16 @@
 import React, { useEffect } from 'react';
 import { useSidebar } from 'apps/admin-ui/src/hook/useSidebar';
 import { usePathname } from 'next/navigation';
-import useSeller from 'apps/admin-ui/src/hook/useSeller';
 import Box from '../box';
 import Link from 'next/link';
 import { Sidebar } from './sidebar.styles';
 import {
-  BellPlus,
-  BellRing,
-  CalendarPlus,
-  CreditCardPlus,
   Home,
   ListOrdered,
   LogOut,
-  Mail,
   PackageSearch,
-  Settings,
   SidebarIcon,
   SquarePlus,
-  TicketPercent,
 } from 'lucide-react';
 import SidebarItem from './sidebar.item';
 import SideBarMenu from './sidebar.manu';
@@ -27,8 +19,6 @@ import SideBarMenu from './sidebar.manu';
 const SideBarWrapper = () => {
   const { activeSidebar, setActiveSidebar } = useSidebar();
   const pathName = usePathname();
-  const { seller } = useSeller();
-  console.log('seller', seller);
 
   useEffect(() => {
     setActiveSidebar(pathName);
@@ -53,17 +43,9 @@ const SideBarWrapper = () => {
     >
       <Sidebar.Header>
         <Box>
-          <Link href={'/'} className="flex justify-center text-center gap-2">
+          <Link href={'/dashboard'} className="flex justify-center text-center gap-2">
             <SidebarIcon />
-            <Box>
-              <h3 className="text-xl font-medium text-white">
-                {' '}
-                {seller?.shop.name}
-              </h3>
-              <h5 className="font-medium pl-2 text-xs text-[#ecedeecf] whitespace-nowrap overflow-hidden text-ellipsis max-w-[170px]">
-                {seller?.shop.address}
-              </h5>
-            </Box>
+            <h3 className="text-xl font-medium text-white">Admin</h3>
           </Link>
         </Box>
       </Sidebar.Header>
@@ -82,12 +64,6 @@ const SideBarWrapper = () => {
                 icon={<ListOrdered color={getIconColor('/dashboard/orders')} />}
                 isActive={activeSidebar === '/dashboard/orders'}
                 href="/dashboard/orders"
-              />
-              <SidebarItem
-                title="payment"
-                icon={<CreditCardPlus color={getIconColor('/dashboard/payment')} />}
-                isActive={activeSidebar === '/dashboard/payment'}
-                href="/dashboard/payment"
               />
             </SideBarMenu>
             <SideBarMenu title="Products">
@@ -112,55 +88,7 @@ const SideBarWrapper = () => {
                 href="/dashboard/all-products"
               />
             </SideBarMenu>
-            <SideBarMenu title="Events">
-              <SidebarItem
-                title="Create Event"
-                icon={
-                  <CalendarPlus
-                    color={getIconColor('/dashboard/create-event')}
-                  />
-                }
-                isActive={activeSidebar === '/dashboard/create-event'}
-                href="/dashboard/create-event"
-              />
-              <SidebarItem
-                title="All Events"
-                icon={
-                  <BellPlus color={getIconColor('/dashboard/all-events')} />
-                }
-                isActive={activeSidebar === '/dashboard/all-events'}
-                href="/dashboard/all-events"
-              />
-            </SideBarMenu>
-            <SideBarMenu title="Controllers">
-              <SidebarItem
-                title="Inbox"
-                icon={<Mail color={getIconColor('/dashboard/inbox')} />}
-                isActive={activeSidebar === '/dashboard/inbox'}
-                href="/dashboard/inbox"
-              />
-              <SidebarItem
-                title="Settings"
-                icon={<Settings color={getIconColor('/dashboard/settings')} />}
-                isActive={activeSidebar === '/dashboard/settings'}
-                href="/dashboard/settings"
-              />
-              <SidebarItem
-                title="Notifications"
-                icon={
-                  <BellRing color={getIconColor('/dashboard/notifications')} />
-                }
-                isActive={activeSidebar === '/dashboard/notifications'}
-                href="/dashboard/notifications"
-              />
-            </SideBarMenu>
-            <SideBarMenu title="Extras">
-              <SidebarItem
-                title="Discount Codes"
-                icon={<TicketPercent color={getIconColor('/dashboard/discount-code')} />}
-                isActive={activeSidebar === '/dashboard/discounts-code'}
-                href="/dashboard/discounts-code"
-              />
+            <SideBarMenu title="Account">
               <SidebarItem
                 title="Logout"
                 icon={<LogOut color={getIconColor('/logout')} />}
