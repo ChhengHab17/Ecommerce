@@ -1,6 +1,4 @@
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '@packages/lib/prisma';
 
 export const initializeSiteConfig = async () => {
     try {

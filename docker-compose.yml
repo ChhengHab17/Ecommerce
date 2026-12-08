@@ -36,4 +36,5 @@ services:
     env_file: apps/product-service/.env
     environment:
       PORT: 5002
+      AUTH_SERVICE_URL: http://auth-service:5000
     restart: unless-stopped
