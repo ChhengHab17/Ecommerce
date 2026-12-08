@@ -13,9 +13,10 @@ services:
       PORT: 8080
       AUTH_SERVICE_URL: http://auth-service:5000
       PRODUCT_SERVICE_URL: http://product-service:5002
+      ORDER_SERVICE_URL: http://order-service:5003
     ports:
       - '8080:8080'
-    depends_on: [auth-service, product-service]
+    depends_on: [auth-service, product-service, order-service]
     restart: unless-stopped
 
   auth-service:
@@ -37,4 +38,16 @@ services:
     environment:
       PORT: 5002
       AUTH_SERVICE_URL: http://auth-service:5000
+    restart: unless-stopped
+
+  order-service:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+      args: { APP: order-service }
+    env_file: apps/order-service/.env
+    environment:
+      PORT: 5003
+      AUTH_SERVICE_URL: http://auth-service:5000
+      PRODUCT_SERVICE_URL: http://product-service:5002
     restart: unless-stopped

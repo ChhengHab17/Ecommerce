@@ -22,7 +22,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma generate
-      - run: npx nx run-many -t test -p @org/auth-service @org/product-service @org/api-gateway
+      - run: npx nx run-many -t test -p @org/auth-service @org/product-service @org/order-service @org/api-gateway
 
   build-push:
     needs: test
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        app: [api-gateway, auth-service, product-service]
+        app: [api-gateway, auth-service, product-service, order-service]
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
