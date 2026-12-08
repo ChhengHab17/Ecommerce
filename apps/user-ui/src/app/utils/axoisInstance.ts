@@ -7,12 +7,6 @@ const axiosInstance = axios.create({
 let isRefreshing = false;
 let refreshSubscribers: (() => void)[] = [];
 
-const handleLogout =() => {
-    if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
-    }
-}
-
 const subscribeTokenRefresh = (cb: () => void) => {
   refreshSubscribers.push(cb);
 }
@@ -35,7 +29,8 @@ axiosInstance.interceptors.response.use(
 
     // prevent infinite loop
     if (error.response?.status === 401 && !originalRequest._retry) {
-      if (!isRefreshing) {
+      // A refresh is already running: wait for it, then retry.
+      if (isRefreshing) {
         return new Promise((resolve) => {
             subscribeTokenRefresh(() => resolve(axiosInstance(originalRequest)));
         });
@@ -54,7 +49,8 @@ axiosInstance.interceptors.response.use(
       }catch (refreshError) {
         isRefreshing = false;
         refreshSubscribers = [];
-        handleLogout();
+        // Guests can browse the shop, so no redirect here: pages that need a login
+        // (checkout, My orders) send the user to /login themselves.
         return Promise.reject(refreshError);
       }
     }
