@@ -19,7 +19,7 @@ const MyOrdersPage = () => {
           <Lock className="mx-auto mb-3 text-gray-400" size={40} />
           <p className="text-lg font-medium mb-4">Please log in to see your orders</p>
           <Link
-            href="/login?redirect=/my-orders"
+            href="/login?redirect=/orders"
             className="inline-block bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-600"
           >
             Login
@@ -35,7 +35,7 @@ const MyOrdersPage = () => {
           <Package className="mx-auto mb-3 text-gray-400" size={40} />
           <p className="text-lg font-medium mb-4">You have no orders yet</p>
           <Link
-            href="/"
+            href="/products"
             className="inline-block bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-600"
           >
             Start shopping

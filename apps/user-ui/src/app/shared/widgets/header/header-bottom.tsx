@@ -3,7 +3,6 @@
 import {
   AlignLeft,
   ChevronDown,
-  HeartIcon,
   Search,
   ShoppingCart,
   User,
@@ -12,13 +11,13 @@ import Link from 'next/link';
 import React, { useEffect, useState } from 'react';
 import { navItems } from '../../../config/constants';
 import useUser from 'apps/user-ui/src/hooks/useUser';
-import useCart from 'apps/user-ui/src/store/cart';
+import { useCart } from '../../../store/cart';
 
 const HeaderBottom = () => {
   const [show, setShow] = useState(false);
   const [isSticky, setIsSticky] = useState(false);
   const { user, isLoading } = useUser();
-  const { count: cartCount } = useCart();
+  const { count } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -110,7 +109,7 @@ const HeaderBottom = () => {
                       >
                         <span className="block font-medium">Hello,</span>
                         <span className="font-medium">
-                          {user?.name.split(' ')[0]}
+                          {user.name.split(' ')[0]}
                         </span>
                       </Link>
                     </>
@@ -136,24 +135,15 @@ const HeaderBottom = () => {
                 </div>
                 <div className="relative flex items-center gap-5">
                   <Link
-                    href="/wishlist"
-                    className="relative flex items-center justify-center"
-                  >
-                    <HeartIcon />
-                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white">
-                      3
-                    </span>
-                  </Link>
-                </div>
-                <div className="relative flex items-center gap-5">
-                  <Link
                     href="/cart"
                     className="relative flex items-center justify-center"
                   >
                     <ShoppingCart />
-                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white">
-                      {cartCount}
-                    </span>
+                    {count > 0 && (
+                      <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white">
+                        {count}
+                      </span>
+                    )}
                   </Link>
                 </div>
               </div>

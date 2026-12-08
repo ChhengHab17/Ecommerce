@@ -8,11 +8,11 @@ export const navItems: NavItemsTypes[] = [
         href: '/products'
     },
     {
-        title:'shops',
-        href: '/shops'
+        title: 'Cart',
+        href: '/cart'
     },
     {
-        title: 'Offers',
-        href: '/offers'
+        title: 'My orders',
+        href: '/orders'
     }
 ]

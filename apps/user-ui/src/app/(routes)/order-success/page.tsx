@@ -23,13 +23,13 @@ const OrderSuccess = () => {
       {order && <OrderCard order={order} />}
       <div className="flex justify-center gap-4 mt-6">
         <Link
-          href="/my-orders"
+          href="/orders"
           className="bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-600"
         >
           My orders
         </Link>
         <Link
-          href="/"
+          href="/products"
           className="border border-blue-500 text-blue-500 py-2 px-6 rounded-md hover:bg-blue-50"
         >
           Continue shopping

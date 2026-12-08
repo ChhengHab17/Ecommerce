@@ -7,7 +7,8 @@ import { CreditCard, Lock } from 'lucide-react';
 import axiosInstance from '../../utils/axoisInstance';
 import { errorMessage } from '../../utils/errorMessage';
 import { formatPrice } from '../../utils/formatPrice';
-import useCart from '../../../store/cart';
+import { useCart } from '../../store/cart';
+import useMounted from '../../../hooks/useMounted';
 import useUser from '../../../hooks/useUser';
 
 type Order = { id: string };
@@ -19,7 +20,8 @@ const CheckoutPage = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { user, isLoading } = useUser();
-  const { items, total, mounted, clearCart } = useCart();
+  const { items, total, clear: clearCart } = useCart();
+  const mounted = useMounted();
 
   const payMutation = useMutation({
     // Only product ids and quantities are sent. order-service sets the prices.
@@ -68,7 +70,7 @@ const CheckoutPage = () => {
       <div className="p-10 bg-white shadow rounded-lg text-center">
         <p className="text-lg font-medium mb-4">Your cart is empty</p>
         <Link
-          href="/"
+          href="/products"
           className="inline-block bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-600"
         >
           Continue shopping

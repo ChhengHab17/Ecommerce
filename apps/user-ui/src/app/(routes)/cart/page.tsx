@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
-import useCart from '../../../store/cart';
+import { useCart } from '../../store/cart';
+import useMounted from '../../../hooks/useMounted';
 import { formatPrice } from '../../utils/formatPrice';
 
 const CartPage = () => {
-  const { items, total, count, mounted, updateQuantity, removeFromCart } = useCart();
+  const { items, total, count, setQuantity, removeItem } = useCart();
+  const mounted = useMounted();
 
   return (
     <div className="w-full py-10 min-h-[85vh] bg-[#f1f1f1]">
@@ -14,12 +16,14 @@ const CartPage = () => {
       <p className="text-center text-lg font-medium py-3 text-black">Home . Cart</p>
 
       <div className="w-[90%] md:w-[80%] max-w-5xl m-auto">
-        {mounted && items.length === 0 ? (
+        {!mounted ? (
+          <div className="p-10 bg-white shadow rounded-lg text-center">Loading...</div>
+        ) : items.length === 0 ? (
           <div className="p-10 bg-white shadow rounded-lg text-center">
             <ShoppingCart className="mx-auto mb-3 text-gray-400" size={40} />
             <p className="text-lg font-medium mb-4">Your cart is empty</p>
             <Link
-              href="/"
+              href="/products"
               className="inline-block bg-blue-500 text-white py-2 px-6 rounded-md hover:bg-blue-600"
             >
               Continue shopping
@@ -46,7 +50,7 @@ const CartPage = () => {
                       aria-label={`Decrease quantity of ${item.name}`}
                       className="p-2 disabled:text-gray-300"
                       disabled={item.quantity <= 1}
-                      onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                      onClick={() => setQuantity({ productId: item.productId, quantity: item.quantity - 1 })}
                     >
                       <Minus size={16} />
                     </button>
@@ -54,8 +58,9 @@ const CartPage = () => {
                     <button
                       type="button"
                       aria-label={`Increase quantity of ${item.name}`}
-                      className="p-2"
-                      onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                      className="p-2 disabled:text-gray-300"
+                      disabled={item.quantity >= item.stock}
+                      onClick={() => setQuantity({ productId: item.productId, quantity: item.quantity + 1 })}
                     >
                       <Plus size={16} />
                     </button>
@@ -67,7 +72,7 @@ const CartPage = () => {
                     type="button"
                     aria-label={`Remove ${item.name}`}
                     className="p-2 text-gray-400 hover:text-red-500"
-                    onClick={() => removeFromCart(item.productId)}
+                    onClick={() => removeItem(item.productId)}
                   >
                     <Trash2 size={18} />
                   </button>

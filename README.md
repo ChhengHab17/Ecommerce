@@ -1,260 +1,152 @@
-# Nx React Repository
+# ECommerce
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+A small online shop built as microservices. A customer browses products, adds them to a cart and buys them with a mock payment. One admin manages products and sees orders. No real payment is taken and no card details are stored.
 
-✨ A repository showcasing key [Nx](https://nx.dev) features for React monorepos ✨
-🚀 If you haven't connected to Nx Cloud yet, [complete your setup here](https://cloud.nx.app/get-started). Get faster builds with remote caching, distributed task execution, and self-healing CI. [See how your workspace can benefit](#nx-cloud).
+## Links
 
-## 📦 Project Overview
+| What | Where |
+|---|---|
+| Repository | https://github.com/ChhengHab17/Ecommerce |
+| Docker Hub | _to be added_ |
+| Live site | _to be added (HTTPS not set up yet)_ |
+| Live API gateway | http://54.179.227.52:8080/gateway-health |
+| Grafana | http://54.179.227.52:3002 |
 
-This repository demonstrates a production-ready React monorepo with:
+## Architecture
 
-- **2 Applications**
+```
+   user-ui (3000)        admin-ui (3001)
+            \               /
+            api-gateway (8080)
+   /order        /product        everything else
+     |               |                 |
+order-service   product-service   auth-service
+   (5003)           (5002)            (5000)
+     |               |                 |
+  order_db       product_db         auth_db        (MongoDB Atlas)
+```
 
-  - `shop` - React e-commerce application with product listings and detail views
-  - `api` - Backend API serving product data
+- product-service asks auth-service whether the caller is the admin.
+- order-service asks auth-service who the customer is, and asks product-service for prices and stock.
+- auth-service also uses Redis (Upstash) for one-time codes; product-service uses ImageKit for images.
 
-- **7 Libraries**
+| App | Port | What it does |
+|---|---|---|
+| `api-gateway` | 8080 | Single entry point: `/order` and `/product` go to those services, everything else to auth |
+| `auth-service` | 5000 | Sign up, login, tokens, seeded admin account |
+| `product-service` | 5002 | Product catalogue, stock, image upload |
+| `order-service` | 5003 | Checkout with mock payment, order history |
+| `user-ui` | 3000 | Customer site |
+| `admin-ui` | 3001 | Admin site |
 
-  - `@org/shop-feature-products` - Product listing feature (React)
-  - `@org/shop-feature-product-detail` - Product detail feature (React)
-  - `@org/shop-data` - Data access layer for shop features
-  - `@org/shop-shared-ui` - Shared UI components
-  - `@org/models` - Shared data models
-  - `@org/api-products` - API product service library
-  - `@org/shared-test-utils` - Shared testing utilities
+> **Current state:** order-service is on the `feat/order-service` branch. The cart, checkout and My orders pages are not built yet, and the two sites and order-service are not in Docker Compose or CI.
 
-- **E2E Testing**
-  - `shop-e2e` - Playwright tests for the shop application
+## Environment variables
 
-## 🚀 Quick Start
+Copy the examples and fill in real values. Never commit a `.env` file.
+
+```powershell
+Copy-Item .env.example .env
+foreach ($a in "api-gateway","auth-service","product-service") { Copy-Item apps\$a\.env.example apps\$a\.env }
+```
+
+| Variable | Used by | Notes |
+|---|---|---|
+| `GRAFANA_ADMIN_PASSWORD` | root `.env` | Grafana login (user `admin`) |
+| `DOCKERHUB_USERNAME`, `TAG` | root `.env` on the VM | Which images to pull |
+| `PORT`, `CORS_ORIGIN` | every service | `CORS_ORIGIN` is a comma-separated list of site URLs |
+| `AUTH_SERVICE_URL`, `PRODUCT_SERVICE_URL`, `ORDER_SERVICE_URL` | gateway, services | Compose overrides these with container names |
+| `DATABASE_URL` | auth, product, order | One database per service |
+| `ACCESS_TOKEN_SECRET` | auth, product | Must be the same in both |
+| `REFRESH_TOKEN_SECRET`, `REDIS_URL`, `SMTP_*` | auth | |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | auth | Seeds the admin account at startup; skipped if unset |
+| `IMAGEKIT_*` | product | Image upload |
+| `INTERNAL_API_KEY` | product, order | Same value in both |
+
+## Run locally with Docker
+
+Needs Docker Desktop and the `.env` files above. Your IP must be on the Atlas allow list.
 
 ```bash
-# Clone the repository
-git clone <your-fork-url>
-cd <your-repository-name>
-
-# Install dependencies
-npm install
-
-# Serve the React shop application (this will simultaneously serve the API backend)
-npx nx run @org/shop:serve
-
-# ...or you can serve the API separately
-npx nx run @org/api:serve
-
-# Build all projects
-npx nx run-many -t build
-
-# Run tests
-npx nx run-many -t test
-
-# Lint all projects
-npx nx run-many -t lint
-
-# Run e2e tests
-npx nx run @org/shop-e2e:e2e
-
-# Run tasks in parallel
-
-npx nx run-many -t lint test build e2e --parallel=3
-
-# Visualize the project graph
-npx nx graph
+docker compose -f docker-compose.yml -f docker-compose.observability.yml up --build -d
+curl http://localhost:8080/gateway-health
 ```
 
-## ⭐ Featured Nx Capabilities
+| Local address | What |
+|---|---|
+| http://localhost:8080 | API gateway |
+| http://localhost:3002 | Grafana |
+| http://localhost:9090 | Prometheus |
 
-This repository showcases several powerful Nx features:
-
-### 1. 🔒 Module Boundaries
-
-Enforces architectural constraints using tags. Each project has specific dependencies it can use:
-
-- `scope:shared` - Can be used by all projects
-- `scope:shop` - Shop-specific libraries
-- `scope:api` - API-specific libraries
-- `type:feature` - Feature libraries
-- `type:data` - Data access libraries
-- `type:ui` - UI component libraries
-
-**Try it out:**
+## Run without Docker
 
 ```bash
-# See the current project graph and boundaries
-npx nx graph
-
-# View a specific project's details
-npx nx show project @org/shop --web
+npm ci
+npx prisma generate
+npx nx serve @org/auth-service
+npx nx serve @org/product-service
+npx nx serve @org/api-gateway
+npx nx dev @org/user-ui
+npx nx dev @org/admin-ui
 ```
 
-[Learn more about module boundaries →](https://nx.dev/docs/features/enforce-module-boundaries)
+Tests: `npx nx run-many -t test -p @org/auth-service @org/product-service @org/api-gateway`
 
-### 2. 🎭 Playwright E2E Testing
+## Monitoring
 
-End-to-end testing with Playwright is pre-configured:
+Every backend service exposes `GET /metrics` and logs each request. Prometheus scrapes the metrics, Promtail sends container logs to Loki, and Grafana shows both.
+
+Grafana loads its data sources and the **Ecommerce** dashboard from `observability/grafana/` at startup. The dashboard shows service up, orders created, request rate, p95 response time, 5xx errors, CPU, memory and error logs.
+
+### Error demo
+
+Shows how to trace a failed checkout. Needs order-service running and at least one product.
 
 ```bash
-# Run e2e tests
-npx nx run @org/shop-e2e:e2e
-
-# Run e2e tests in CI mode
-npx nx run @org/shop-e2e:e2e-ci
+EMAIL=<account email> PASSWORD=<password> bash scripts/error-demo.sh
 ```
 
-[Learn more about E2E testing →](https://nx.dev/docs/technologies/test-tools/playwright)
-
-### 3. ⚡ Vitest for Unit Testing
-
-Fast unit testing with Vitest for React libraries:
-
-```bash
-# Test a specific library
-npx nx run @org/shop-data:test
-
-# Test all projects
-npx nx run-many -t test
-```
-
-[Learn more about Vite testing →](https://nx.dev/docs/technologies/build-tools/vite)
-
-### 4. 🔧 Self-Healing CI
-
-The CI pipeline includes `nx fix-ci` which automatically identifies and suggests fixes for common issues:
-
-```bash
-# In CI, this command provides automated fixes
-npx nx fix-ci
-```
-
-This feature helps maintain a healthy CI pipeline by automatically detecting and suggesting solutions for:
-
-- Missing dependencies
-- Incorrect task configurations
-- Cache invalidation issues
-- Common build failures
-
-[Learn more about self-healing CI →](https://nx.dev/docs/features/ci-features/self-healing-ci)
-
-## 📁 Project Structure
+The script stops product-service, tries to check out, and waits while you search Loki:
 
 ```
-├── apps/
-│   ├── shop/           [scope:shop]    - React e-commerce app
-│   ├── shop-e2e/                       - E2E tests for shop
-│   └── api/            [scope:api]     - Backend API
-├── packages/
-│   ├── shop/
-│   │   ├── feature-products/        [scope:shop,type:feature] - Product listing
-│   │   ├── feature-product-detail/  [scope:shop,type:feature] - Product details
-│   │   ├── data/                    [scope:shop,type:data]    - Data access
-│   │   └── shared-ui/               [scope:shop,type:ui]      - UI components
-│   ├── api/
-│   │   └── products/    [scope:api]    - Product service
-│   └── shared/
-│       ├── models/      [scope:shared,type:data] - Shared models
-│       └── test-utils/  [scope:shared]           - Testing utilities
-├── nx.json             - Nx configuration
-├── tsconfig.json       - TypeScript configuration
-└── eslint.config.mjs   - ESLint with module boundary rules
+{container="order-service"} |~ "(?i)error"
 ```
 
-## 🏷️ Understanding Tags
+**Why it fails:** order-service never trusts prices from the browser, so it asks product-service for them. With product-service stopped that request cannot connect, order-service returns HTTP 500, and no order is saved and no stock is taken.
 
-This repository uses tags to enforce module boundaries:
+## CI/CD
 
-| Project                 | Tags                         | Can Import From              |
-| ----------------------- | ---------------------------- | ---------------------------- |
-| `shop`                  | `scope:shop`                 | `scope:shop`, `scope:shared` |
-| `api`                   | `scope:api`                  | `scope:api`, `scope:shared`  |
-| `shop-feature-products` | `scope:shop`, `type:feature` | `scope:shop`, `scope:shared` |
-| `shop-data`             | `scope:shop`, `type:data`    | `scope:shared`               |
-| `models`                | `scope:shared`, `type:data`  | Nothing (base library)       |
+`.github/workflows/ci.yml` has two jobs:
 
-## 📚 Useful Commands
+- **`test`** runs on pull requests and pushes to `main`: install, generate the Prisma client, run the backend tests.
+- **`build-push`** runs on pushes to `main` after `test` passes, and pushes `<DOCKERHUB_USERNAME>/<service>:latest` and `:<commit sha>` to Docker Hub.
 
-```bash
-# Project exploration
-npx nx graph                                    # Interactive dependency graph
-npx nx list                                     # List installed plugins
-npx nx show project @org/shop --web                 # View project details
+Repository secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (access token with write permission).
 
-# Development
-npx nx run @org/shop:serve                              # Serve React app
-npx nx run @org/api:serve                               # Serve backend API
-npx nx run @org/shop:build                              # Build React app
-npx nx run @org/shop-data:test                          # Test a specific library
-npx nx run @org/shop-feature-products:lint              # Lint a specific library
+## Deploy to AWS EC2
 
-# Running multiple tasks
-npx nx run-many -t build                       # Build all projects
-npx nx run-many -t test --parallel=3          # Test in parallel
-npx nx run-many -t lint test build            # Run multiple targets
+The VM only pulls the images CI published. It never builds code.
 
-# Affected commands (great for CI)
-npx nx affected -t build                       # Build only affected projects
-npx nx affected -t test                        # Test only affected projects
-```
+1. **Create the VM:** Ubuntu 24.04, t3.medium, 20 GB, with an Elastic IP. Open ports 22 (your IP only), 8080 and 3002.
+2. **Install Docker:**
+   ```bash
+   curl -fsSL https://get.docker.com | sudo sh
+   sudo usermod -aG docker ubuntu   # then log in again
+   ```
+3. **Copy to `~/ecommerce`:** `docker-compose.prod.yml`, `docker-compose.observability.yml`, the whole `observability/` folder, and each `apps/<service>/.env`.
+4. **Allow the VM's IP** in MongoDB Atlas under Network Access.
+5. **Create `~/ecommerce/.env`** with `DOCKERHUB_USERNAME` and `GRAFANA_ADMIN_PASSWORD`, then:
+   ```bash
+   alias dc='docker compose -f docker-compose.prod.yml -f docker-compose.observability.yml'
+   dc pull && dc up -d
+   ```
 
-## 🎯 Adding New Features
+To redeploy, run the last command again. To roll back, set `TAG=<older commit sha>` in `~/ecommerce/.env`.
 
-### Generate a new React application:
+| Symptom | Cause |
+|---|---|
+| Gateway keeps restarting with `Host should not be empty` | A `*_SERVICE_URL` is missing from the gateway's `.env` |
+| Logs show Mongo `ServerSelectionTimeout` | IP not on the Atlas allow list |
+| `pull access denied` | Wrong `DOCKERHUB_USERNAME`, or CI has not pushed yet |
 
-```bash
-npx nx g @nx/react:app my-app
-```
-
-### Generate a new React library:
-
-```bash
-npx nx g @nx/react:lib my-lib
-```
-
-### Generate a new React component:
-
-```bash
-npx nx g @nx/react:component my-component --project=my-lib
-```
-
-### Generate a new API library:
-
-```bash
-npx nx g @nx/node:lib my-api-lib
-```
-
-You can use `npx nx list` to see all available plugins and `npx nx list <plugin-name>` to see all generators for a specific plugin.
-
-## Nx Cloud
-
-Nx Cloud ensures a [fast and scalable CI](https://nx.dev/nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/docs/features/ci-features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/docs/features/ci-features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/docs/features/ci-features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/docs/features/ci-features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/docs/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## 🔗 Learn More
-
-- [Nx Documentation](https://nx.dev/docs)
-- [Crafting Your Workspace Tutorial](https://nx.dev/docs/getting-started/tutorials/crafting-your-workspace)
-- [Module Boundaries](https://nx.dev/docs/features/enforce-module-boundaries)
-- [Playwright Testing](https://nx.dev/docs/technologies/test-tools/playwright)
-- [Vite](https://nx.dev/docs/technologies/build-tools/vite)
-- [Docker Integration](https://nx.dev/docs/guides/nx-release/release-docker-images)
-- [Nx Cloud](https://nx.dev/nx-cloud)
-
-## 💬 Community
-
-Join the Nx community:
-
-- [Discord](https://go.nx.dev/community)
-- [X (Twitter)](https://twitter.com/nxdevtools)
-- [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [YouTube](https://www.youtube.com/@nxdevtools)
-- [Blog](https://nx.dev/blog)
+Logs: `dc logs -f <service>`.
