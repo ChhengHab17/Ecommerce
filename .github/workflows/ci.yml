@@ -41,8 +41,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: docker/backend.Dockerfile
-          build-args: APP=${{ matrix.app }}
+          file: apps/${{ matrix.app }}/Dockerfile
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.app }}:latest
