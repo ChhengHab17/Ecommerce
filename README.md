@@ -39,15 +39,13 @@ order-service   product-service   auth-service
 | `user-ui` | 3000 | Customer site |
 | `admin-ui` | 3001 | Admin site |
 
-> **Current state:** order-service is on the `feat/order-service` branch. The cart, checkout and My orders pages are not built yet, and the two sites and order-service are not in Docker Compose or CI.
-
 ## Environment variables
 
 Copy the examples and fill in real values. Never commit a `.env` file.
 
 ```powershell
 Copy-Item .env.example .env
-foreach ($a in "api-gateway","auth-service","product-service") { Copy-Item apps\$a\.env.example apps\$a\.env }
+foreach ($a in "api-gateway","auth-service","product-service","order-service") { Copy-Item apps\$a\.env.example apps\$a\.env }
 ```
 
 | Variable | Used by | Notes |
@@ -62,6 +60,8 @@ foreach ($a in "api-gateway","auth-service","product-service") { Copy-Item apps\
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | auth | Seeds the admin account at startup; skipped if unset |
 | `IMAGEKIT_*` | product | Image upload |
 | `INTERNAL_API_KEY` | product, order | Same value in both |
+| `COOKIE_SECURE` | auth | Set to `false` only when serving over plain HTTP |
+| `NEXT_PUBLIC_API_URL` | user-ui, admin-ui | Gateway URL, baked in at build time (a GitHub Actions variable in CI) |
 
 ## Run locally with Docker
 
@@ -74,6 +74,8 @@ curl http://localhost:8080/gateway-health
 
 | Local address | What |
 |---|---|
+| http://localhost:3000 | Customer site |
+| http://localhost:3001 | Admin site |
 | http://localhost:8080 | API gateway |
 | http://localhost:3002 | Grafana |
 | http://localhost:9090 | Prometheus |
@@ -85,12 +87,13 @@ npm ci
 npx prisma generate
 npx nx serve @org/auth-service
 npx nx serve @org/product-service
+npx nx serve @org/order-service
 npx nx serve @org/api-gateway
 npx nx dev @org/user-ui
 npx nx dev @org/admin-ui
 ```
 
-Tests: `npx nx run-many -t test -p @org/auth-service @org/product-service @org/api-gateway`
+Tests: `npx nx run-many -t test -p @org/auth-service @org/product-service @org/order-service @org/api-gateway`
 
 ## Monitoring
 
@@ -100,7 +103,7 @@ Grafana loads its data sources and the **Ecommerce** dashboard from `observabili
 
 ### Error demo
 
-Shows how to trace a failed checkout. Needs order-service running and at least one product.
+Shows how to trace a failed checkout. Needs order-service running.
 
 ```bash
 EMAIL=<account email> PASSWORD=<password> bash scripts/error-demo.sh
@@ -127,7 +130,7 @@ Repository secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (access token with w
 
 The VM only pulls the images CI published. It never builds code.
 
-1. **Create the VM:** Ubuntu 24.04, t3.medium, 20 GB, with an Elastic IP. Open ports 22 (your IP only), 8080 and 3002.
+1. **Create the VM:** Ubuntu 24.04, t3.medium, 20 GB, with an Elastic IP. Open ports 22 (your IP only), 3000, 3001, 8080 and 3002.
 2. **Install Docker:**
    ```bash
    curl -fsSL https://get.docker.com | sudo sh

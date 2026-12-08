@@ -18,9 +18,8 @@ token=$(curl -si -X POST "$BASE/api/login" -H 'Content-Type: application/json' \
   -d "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\"}" |
   grep -i '^set-cookie: access_token=' | sed 's/^[^=]*=//; s/;.*//') || fail "Login failed."
 
-# Pick a product while product-service is still up.
-product=${PRODUCT_ID:-$(curl -s "$BASE/product/api/products" | grep -o '"id":"[a-f0-9]\{24\}"' | head -1 | cut -d'"' -f4)} ||
-  fail "No products found. Create one in the admin site first."
+# product-service will be down, so the ID is never looked up: any well-formed one will do.
+product=507f1f77bcf86cd799439011
 
 echo "1. Stopping product-service"
 $COMPOSE stop product-service
