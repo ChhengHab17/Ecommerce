@@ -22,7 +22,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma generate
-      - run: npx nx run-many -t test -p @org/auth-service @org/product-service @org/api-gateway
+      - run: npx nx run-many -t test -p @org/auth-service @org/product-service @org/order-service @org/api-gateway
 
   build-push:
     needs: test
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        app: [api-gateway, auth-service, product-service]
+        app: [api-gateway, auth-service, product-service, order-service, user-ui, admin-ui]
     steps:
       - uses: actions/checkout@v5
       - uses: docker/setup-buildx-action@v3
@@ -41,8 +41,9 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: docker/backend.Dockerfile
-          build-args: APP=${{ matrix.app }}
+          file: apps/${{ matrix.app }}/Dockerfile
+          # only the Next.js sites use it; set it under Settings > Secrets and variables > Actions > Variables
+          build-args: NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.app }}:latest

@@ -11,9 +11,10 @@ services:
       PORT: 8080
       AUTH_SERVICE_URL: http://auth-service:5000
       PRODUCT_SERVICE_URL: http://product-service:5002
+      ORDER_SERVICE_URL: http://order-service:5003
     ports:
       - '8080:8080'
-    depends_on: [auth-service, product-service]
+    depends_on: [auth-service, product-service, order-service]
     restart: unless-stopped
 
   auth-service:
@@ -29,4 +30,25 @@ services:
     environment:
       PORT: 5002
       AUTH_SERVICE_URL: http://auth-service:5000
+    restart: unless-stopped
+
+  order-service:
+    image: ${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME}/order-service:${TAG:-latest}
+    env_file: apps/order-service/.env
+    environment:
+      PORT: 5003
+      AUTH_SERVICE_URL: http://auth-service:5000
+      PRODUCT_SERVICE_URL: http://product-service:5002
+    restart: unless-stopped
+
+  user-ui:
+    image: ${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME}/user-ui:${TAG:-latest}
+    ports:
+      - '3000:3000'
+    restart: unless-stopped
+
+  admin-ui:
+    image: ${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME}/admin-ui:${TAG:-latest}
+    ports:
+      - '3001:3001'
     restart: unless-stopped

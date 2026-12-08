@@ -1,9 +1,12 @@
 import { Response } from 'express';
 
+// COOKIE_SECURE=false lets login work over plain HTTP (the VM has no HTTPS).
+// 'lax' still works there because <ip>:3000 and <ip>:8080 count as the same site; 'none' requires secure.
+const secure = process.env.COOKIE_SECURE !== 'false';
 const cookieOptions = {
     httpOnly: true,
-    secure: true,
-    sameSite: 'none',
+    secure,
+    sameSite: secure ? 'none' : 'lax',
 } as const;
 
 export const setCookie = (res: Response, name: string, value: string) => {
