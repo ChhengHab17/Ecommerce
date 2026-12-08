@@ -40,3 +40,15 @@ services:
       AUTH_SERVICE_URL: http://auth-service:5000
       PRODUCT_SERVICE_URL: http://product-service:5002
     restart: unless-stopped
+
+  user-ui:
+    image: ${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME}/user-ui:${TAG:-latest}
+    ports:
+      - '3000:3000'
+    restart: unless-stopped
+
+  admin-ui:
+    image: ${DOCKERHUB_USERNAME:?set DOCKERHUB_USERNAME}/admin-ui:${TAG:-latest}
+    ports:
+      - '3001:3001'
+    restart: unless-stopped
