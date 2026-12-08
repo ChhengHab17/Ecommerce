@@ -5,9 +5,11 @@ import React from 'react';
 import { HeartIcon, Search, ShoppingCart, User } from 'lucide-react';
 import HeaderBottom from './header-bottom';
 import useUser from 'apps/user-ui/src/hooks/useUser';
+import useCart from 'apps/user-ui/src/store/cart';
 
 const Header = () => {
   const { user, isLoading } = useUser();
+  const { count: cartCount } = useCart();
 
   console.log('user', user);
   return (
@@ -51,7 +53,7 @@ const Header = () => {
                   className="flex items-center justify-center"
                 >
                   <span className="block font-medium">Hello,</span>
-                  <span className="font-medium">{user?.data.user.name.split(" ")[0]}</span>
+                  <span className="font-medium">{user?.name.split(" ")[0]}</span>
                 </Link>
               </>
             ) : (
@@ -92,7 +94,7 @@ const Header = () => {
             >
               <ShoppingCart />
               <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-[10px] font-bold text-white">
-                3
+                {cartCount}
               </span>
             </Link>
           </div>

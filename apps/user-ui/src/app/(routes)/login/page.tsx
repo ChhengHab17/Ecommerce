@@ -8,7 +8,9 @@ import GoogleButton from '../../shared/components/googleButton';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 import { useMutation } from 'node_modules/@tanstack/react-query/build/modern/useMutation';
+import { useQueryClient } from '@tanstack/react-query';
 import axios, { AxiosError } from 'axios';
+import { errorMessage } from '../../utils/errorMessage';
 
 type FormData = {
   email: string;
@@ -20,6 +22,7 @@ const Login = () => {
   const [serverError, setServerError] = useState<string | null>(null);
   const [rememberMe, setRememberMe] = useState(false);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const {
     register,
@@ -35,13 +38,15 @@ const Login = () => {
       );
       return response.data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       setServerError(null);
-      router.push('/');
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+      // Back to where the user came from, e.g. /login?redirect=/checkout. Only local paths.
+      const redirect = new URLSearchParams(window.location.search).get('redirect');
+      router.push(redirect?.startsWith('/') && !redirect.startsWith('//') ? redirect : '/');
     },
     onError: (error: AxiosError) => {
-      const errorMessage = (error.response?.data as {message?: string}).message || 'Invalid Credentials';
-      setServerError(errorMessage);
+      setServerError(errorMessage(error, 'Invalid Credentials'));
     }
   });
   const onSubmit = (data: FormData) => {
