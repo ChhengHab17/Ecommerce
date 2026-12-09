@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 import { useMutation } from 'node_modules/@tanstack/react-query/build/modern/useMutation';
 import axios, { AxiosError } from 'axios';
+import { errorMessage } from '../../utils/errorMessage';
 
 type FormData = {
   name: string;
@@ -213,9 +214,9 @@ const Signup = () => {
                 {onSignupMutation.isPending ? 'Signing up...' : 'Sign up'}
               </button>
 
-              {verifyOtpMutation.isError && (
+              {onSignupMutation.isError && (
                 <p className="text-red-500 text-sm mt-2">
-                  {verifyOtpMutation.error.message}
+                  {errorMessage(onSignupMutation.error)}
                 </p>
               )}
 

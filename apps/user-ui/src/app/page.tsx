@@ -1,13 +1,6 @@
+import { redirect } from 'next/navigation';
 
+// There is no landing page: the shop starts at the product list.
 export default function Index() {
-  /*
-   * Replace the elements below with your own.
-   *
-   * Note: The corresponding styles are in the ./index.css file.
-   */
-  return (
-    <div className="h-[200vh]">
-      main
-    </div>
-  );
+  redirect('/products');
 }
