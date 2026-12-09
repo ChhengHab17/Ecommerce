@@ -9,8 +9,8 @@ A small online shop built as microservices. A customer browses products, adds th
 | Repository | https://github.com/ChhengHab17/Ecommerce |
 | Docker Hub | _to be added_ |
 | Live site | _to be added (HTTPS not set up yet)_ |
-| Live API gateway | http://54.179.227.52:8080/gateway-health |
-| Grafana | http://54.179.227.52:3002 |
+| Live API gateway | http://175.41.181.29:8080/gateway-health |
+| Grafana | http://175.41.181.29:3002/ |
 
 ## Architecture
 
